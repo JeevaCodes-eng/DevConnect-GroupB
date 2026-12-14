@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local database and secrets
+devconnect-data/
+.env
+*.mv.db
+*.trace.db

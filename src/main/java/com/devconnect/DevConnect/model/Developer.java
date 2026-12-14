@@ -52,7 +52,7 @@ public class Developer {
             joinColumns = @JoinColumn(name = "developer_id"), //FK pointing to this(Developer) entity
             inverseJoinColumns = @JoinColumn(name = "skill_id")
      )
-    private List<Skill> skills;
+    private List<Skill> skills = new ArrayList<>();
 
     @Column(name = "linkedin_url",
             unique = true)
@@ -65,7 +65,7 @@ public class Developer {
     @Column(name = "years_of_experience")
     private Double yearsOfExperience;
 
-    @Column(name = "created_at")
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @Column(name = "updated_at")
@@ -81,13 +81,13 @@ public class Developer {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        this.createdAt = LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
+        this.updatedAt = LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
     }
 
 
@@ -99,7 +99,7 @@ public class Developer {
         this.name = name;
         this.email = email;
         this.skills = new ArrayList<>();
-        createdAt = LocalDateTime.now();
+        createdAt = LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
     }
 
     public Developer(Long developerId, String name, String email, String phoneNumber) {
@@ -108,7 +108,7 @@ public class Developer {
         this.email = email;
         this.skills = new ArrayList<>();
         this.phoneNumber = phoneNumber;
-        createdAt = LocalDateTime.now();
+        createdAt = LocalDateTime.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS);
     }
 
     // ─── Getters and Setters ─────────────────────────────────────
@@ -148,30 +148,13 @@ public class Developer {
         return skills;
     }
 
-    // Is this method safe?
     public void setSkills(List<Skill> skills) {
-        if (this.skills == null) {
-            this.skills = new ArrayList<>();
-        }
-
-        this.skills.addAll(skills);
-
+        this.skills.clear();
+        if (skills != null) this.skills.addAll(skills);
     }
 
-    public void addSkill(Skill skill) {
-        if (skills == null) {
-            skills = new ArrayList<>();
-        }
-        this.skills.add(skill);
-    }
-
-    public void addSkills(List<Skill> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
-        }
-    }
+    public void addSkill(Skill skill) { this.skills.add(skill); }
+    public void addSkills(List<Skill> skills) { this.skills.addAll(skills); }
 
     public String getLinkedInURL() {
         return linkedInURL;
